@@ -89,14 +89,16 @@ public class FibonacciMatricial {
         }
     }
 
-    private static void logaritmicFibonacci(int n){
+    private static BigInteger logaritmicFibonacci(int n){
         if(n < 0) throw new IllegalArgumentException("The value of n should not be negative");
 
-        if(n == 0) System.out.println(BigInteger.ZERO);
+        if(n == 0) {
+            System.out.println(BigInteger.ZERO);
+            return BigInteger.ZERO;
+        }
 
         BigInteger[][] resultMatrix = fastExponentiationMatricial(BASE_MATRIX, n);
-        printMatrix(resultMatrix, "Logaritmic Exponentiation Matricial");
-
+        return resultMatrix[0][1];
     }
 
     private static void printMatrix(BigInteger[][] matrix, String name) {
@@ -109,12 +111,96 @@ public class FibonacciMatricial {
 
 
     static void main() {
+        demostrarFibonacci();
+    }
+
+    public static void demostrarFibonacci() {
+        System.out.println("=== CÁLCULO DE NÚMEROS DE FIBONACCI EN JAVA ===");
+        System.out.println();
+
+        // Valores de prueba pequeños
         int[] valoresPrueba = { 0, 1, 5, 10, 20, 30 };
 
-        for(int n : valoresPrueba) {
-            BigInteger linearFibonacci = linearFibonacci(n);
-            System.out.println("Fibonacci of "  + n + " is: " + linearFibonacci);
+        System.out.println("Comparación de métodos para valores pequeños:");
+        System.out.println("n\tLineal\t\tLogarítmico\t¿Iguales?");
+        System.out.println("------------------------------------------------");
+
+        for (int n : valoresPrueba) {
+            BigInteger fibLineal = linearFibonacci(n);
+            BigInteger fibLog = logaritmicFibonacci(n);
+            boolean iguales = fibLineal.equals(fibLog);
+
+            System.out.printf("%d\t%-10s\t%-10s\t%b%n",
+                    n, fibLineal, fibLog, iguales);
         }
+
+        System.out.println();
+
+        // Valores grandes para demostrar la diferencia de rendimiento
+        int[] valoresGrandes = { 40, 50, 100, 1000, 10000 };
+
+        System.out.println("Comparación de rendimiento para valores grandes:");
+        System.out.println("n\tMétodo\t\tResultado\t\tTiempo");
+        System.out.println("--------------------------------------------------------");
+
+
+        Temporizador temp = new Temporizador();
+
+        for (int n : valoresGrandes) {
+            // Método logarítmico
+            temp.empezar();
+            BigInteger resultadoLog = logaritmicFibonacci(n);
+            long tiempoLog = temp.detener();
+
+            System.out.printf("%d\tLogarítmico\t%-20s\t%s%n",
+                    n,
+                    resultadoLog.toString().length() > 15 ? resultadoLog.toString().substring(0, 15) + "..."
+                            : resultadoLog.toString(),
+                    Temporizador.formatearTiempo(tiempoLog));
+
+            // Para valores no muy grandes, también probamos el método lineal
+            if (n <= 40) {
+                temp.empezar();
+                BigInteger resultadoLin = linearFibonacci(n);
+                long tiempoLin = temp.detener();
+
+                System.out.printf("%d\tLineal\t\t%-20s\t%s%n",
+                        n, resultadoLin.toString(),
+                        Temporizador.formatearTiempo(tiempoLin));
+            }
+        }
+
+        System.out.println();
+
+        // Demostración de exponenciación rápida para números
+        System.out.println("Demostración de exponenciación rápida:");
+        BigInteger base = BigInteger.valueOf(2);
+        int exponente = 100;
+
+        temp.empezar();
+        BigInteger resultado = FastExponentiation.fastExponentiation(base, exponente);
+        long tiempo = temp.detener();
+
+        System.out.printf("%d^%d = %s%n", base, exponente,
+                resultado.toString().length() > 50 ? resultado.toString().substring(0, 50) + "..."
+                        : resultado.toString());
+        System.out.println("Tiempo: " + Temporizador.formatearTiempo(tiempo));
+
+        // Verificación
+        BigInteger verificacion = base.pow(exponente);
+        System.out.println("Verificación: " + resultado.equals(verificacion));
+
+        System.out.println();
+
+        // Demostración de la propiedad matricial
+        System.out.println("Demostración de la propiedad matricial para n=5:");
+        BigInteger[][] matrizElevada = fastExponentiationMatricial(BASE_MATRIX, 5);
+        printMatrix(matrizElevada, "[[0,1],[1,1]]^5");
+
+        System.out.println("Según la propiedad, debería ser:");
+        System.out.println("[[f₄, f₅], [f₅, f₆]] = [[3, 5], [5, 8]]");
+        System.out.println("f₄ = " + logaritmicFibonacci(4) + ", f₅ = " +
+                logaritmicFibonacci(5) + ", f₆ = " + logaritmicFibonacci(6));
     }
 
 }

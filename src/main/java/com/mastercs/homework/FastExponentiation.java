@@ -1,24 +1,20 @@
 package com.mastercs.homework;
 
+import java.math.BigInteger;
+
 public class FastExponentiation {
-    static int fastExponentiation(int a, int n) {
+    static BigInteger fastExponentiation(BigInteger a, int n) {
         if(n < 0) throw new IllegalArgumentException("The value of n should not be negative");
 
-        if (n == 0) return 1;
+        if (n == 0) return BigInteger.ONE;
 
         if(n % 2 == 0){
-            int halfPower = fastExponentiation(a, n / 2);
-            return halfPower * halfPower;
+            BigInteger halfPower = fastExponentiation(a, n / 2);
+            return halfPower.multiply(halfPower);
         } else {
-            int halfPower = fastExponentiation(a, (n - 1) / 2);
-            return a * halfPower * halfPower;
+            BigInteger halfPower = fastExponentiation(a, (n - 1) / 2);
+            return a.multiply(halfPower).multiply(halfPower);
         }
 
     }
-
-    static void main() {
-        int result = fastExponentiation(5,8);
-        System.out.println(result);
-    }
-
 }
